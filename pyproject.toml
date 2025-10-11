@@ -15,5 +15,6 @@ dependencies = [
     "fastapi>=0.116.1",
     "pytest",
     "PyYAML",
-    "lxml"
+    "lxml",
+    "langfuse"
 ]

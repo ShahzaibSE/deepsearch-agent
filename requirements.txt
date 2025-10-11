@@ -14,3 +14,4 @@ pytest
 mem0ai
 PyYAML>=6.0
 lxml
+langfuse

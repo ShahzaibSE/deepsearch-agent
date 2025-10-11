@@ -72,6 +72,12 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: Optional[SecretStr] = Field(default=None, env="GEMINI_API_KEY")
     TAVILY_API_KEY: Optional[SecretStr] = Field(default=None, env="TAVILY_API_KEY")
     
+    # ---- Langfuse (Observability & Tracing) ----
+    LANGFUSE_PUBLIC_KEY: Optional[SecretStr] = Field(default=None, env="LANGFUSE_PUBLIC_KEY")
+    LANGFUSE_SECRET_KEY: Optional[SecretStr] = Field(default=None, env="LANGFUSE_SECRET_KEY")
+    LANGFUSE_HOST: str = Field(default="https://cloud.langfuse.com", env="LANGFUSE_HOST")
+    LANGFUSE_ENABLED: bool = Field(default=True, env="LANGFUSE_ENABLED")
+    
     # ---- Example secret / external ----
     API_KEY: SecretStr = Field(default="default-api-key", env="API_KEY")
     
@@ -99,6 +105,16 @@ class Settings(BaseSettings):
             "allow_methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
             "allow_headers": ["*"],
             "expose_headers": ["Content-Length", "X-Total-Count"],
+        }
+    
+    @property
+    def langfuse_config(self) -> dict:
+        """Get Langfuse configuration dictionary."""
+        return {
+            "public_key": self.LANGFUSE_PUBLIC_KEY.get_secret_value() if self.LANGFUSE_PUBLIC_KEY else None,
+            "secret_key": self.LANGFUSE_SECRET_KEY.get_secret_value() if self.LANGFUSE_SECRET_KEY else None,
+            "host": self.LANGFUSE_HOST,
+            "enabled": self.LANGFUSE_ENABLED and self.LANGFUSE_PUBLIC_KEY is not None,
         }
 
 

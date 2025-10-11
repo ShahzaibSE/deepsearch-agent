@@ -2,6 +2,8 @@ from fastapi import FastAPI
 import uvicorn
 from typing import Optional
 
+from telemetry.tracing import get_tracing_manager
+
 class Server:
     _instance: Optional['Server'] = None
     _initialized: bool = False
@@ -16,6 +18,7 @@ class Server:
             self.app = app
             self._server: Optional[uvicorn.Server] = None
             self._config: Optional[uvicorn.Config] = None
+            self.tracing = get_tracing_manager()
             self._initialized = True
 
     def run(self) -> None:
@@ -53,6 +56,12 @@ class Server:
 
     def _cleanup(self) -> None:
         """Clean up server resources"""
+        # Flush Langfuse traces before shutdown
+        try:
+            self.tracing.shutdown()
+        except Exception as e:
+            print(f"Error shutting down tracing: {e}")
+        
         if self._server:
             try:
                 self._server.should_exit = True
